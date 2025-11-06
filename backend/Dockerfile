@@ -1,33 +1,30 @@
-FROM php:8.2-fpm
+FROM php:8.2-apache
 
 RUN apt-get update && apt-get install -y \
-    git \
-    curl \
     libpng-dev \
     libonig-dev \
     libxml2-dev \
-    zip \
     unzip \
-    nginx
+    curl
 
-RUN docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd
+RUN docker-php-ext-install pdo_mysql mbstring gd
 
-COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
 
-WORKDIR /var/www
+RUN a2enmod rewrite
+
+WORKDIR /var/www/html
+
+COPY apache-site.conf /etc/apache2/sites-available/000-default.conf
 
 COPY . .
 
-RUN composer install --no-dev --optimize-autoloader
+RUN composer install --no-dev --no-scripts
 
-RUN chown -R www-data:www-data /var/www \
-    && chmod -R 755 /var/www/storage
+RUN mkdir -p bootstrap/cache storage/logs storage/framework/cache storage/framework/sessions storage/framework/views
 
-COPY nginx-default.conf /etc/nginx/sites-available/default
+RUN chown -R www-data:www-data /var/www/html
 
-EXPOSE 8000
+EXPOSE 80
 
-CMD php artisan migrate --force && \
-    php artisan db:seed --force && \
-    php-fpm -D && \
-    nginx -g "daemon off;"
+CMD sh -c "php artisan migrate --force && (php artisan db:seed --force || true) && apache2-foreground"

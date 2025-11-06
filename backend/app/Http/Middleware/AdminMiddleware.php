@@ -9,8 +9,8 @@ class AdminMiddleware
 {
     public function handle(Request $request, Closure $next)
     {
-        if (!$request->user() || !$request->user()->isAdmin()) {
-            return response()->json(['message' => 'Accès non autorisé'], 403);
+        if (!$request->user() || $request->user()->role !== 'admin') {
+            return response()->json(['message' => 'Accès refusé'], 403);
         }
 
         return $next($request);

@@ -16,6 +16,7 @@ spec:
       containers:
       - name: frontend
         image: user-management/frontend:latest
+        imagePullPolicy: Never
         ports:
         - containerPort: 80
         env:

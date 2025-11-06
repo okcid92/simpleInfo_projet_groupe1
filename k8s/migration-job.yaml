@@ -1,0 +1,27 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: laravel-migration
+  namespace: user-management
+spec:
+  template:
+    spec:
+      containers:
+      - name: migration
+        image: user-management/backend:latest
+        imagePullPolicy: Never
+        command: ["/bin/sh"]
+        args: ["-c", "cd /var/www/html && php artisan migrate --force && php artisan db:seed --force"]
+        env:
+        - name: DB_HOST
+          value: "mysql"
+        - name: DB_DATABASE
+          value: "user_management"
+        - name: DB_USERNAME
+          value: "root"
+        - name: DB_PASSWORD
+          value: "rootpassword"
+        - name: APP_KEY
+          value: "base64:YourAppKeyHere"
+      restartPolicy: Never
+  backoffLimit: 3

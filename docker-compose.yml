@@ -1,4 +1,4 @@
-version: '3.8'
+
 
 services:
   frontend:
@@ -13,7 +13,7 @@ services:
   backend:
     build: ./backend
     ports:
-      - "8000:8000"
+      - "8000:80"
     depends_on:
       - mysql
     environment:
@@ -39,6 +39,18 @@ services:
       - "9090:9090"
     volumes:
       - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+
+  mysql-exporter:
+    image: prom/mysqld-exporter:v0.15.1
+    ports:
+      - "9104:9104"
+    environment:
+      - DATA_SOURCE_NAME=root:rootpassword@tcp(mysql:3306)/
+    depends_on:
+      - mysql
+    command:
+      - --mysqld.username=root
+      - --mysqld.address=mysql:3306
 
   grafana:
     image: grafana/grafana:latest
